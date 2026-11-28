@@ -439,7 +439,7 @@ export default function EstimatePage() {
                     <span style={{ fontSize: 12, color: 'var(--text-3)' }}>/mo</span>
                   )}
                   {itemDiscount > 0.005 && (
-                    <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--green)' }}>
+                    <div className="equipment-discount">
                       −{fmt(itemDiscount)}{item.discount_reason ? ` ${item.discount_reason}` : ''}
                     </div>
                   )}
