@@ -1049,14 +1049,15 @@ export default function EstimatePage() {
               {isTiered ? `Accept ${activeTier?.label ?? ''} Package` : 'Accept Estimate'}
             </button>
           </div>
+          {/* Two equal buttons — no empty half-row (Kyle 2026-12-12). */}
           <div className="btn-row">
             <button className="btn btn-secondary" onClick={() => respond('request')}>
               Request Changes
             </button>
+            <a className="btn btn-secondary" href="#estimate-details">
+              Review Full Details ↓
+            </a>
           </div>
-          <a className="details-link" href="#estimate-details">
-            Review the full details first ↓
-          </a>
         </div>
       )}
 
