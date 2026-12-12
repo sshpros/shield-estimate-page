@@ -81,8 +81,10 @@ export default function ReportPage() {
         </div>
       )}
 
+      {/* Same brushed-silver hero card as the estimate page (Kyle 2026-12-12). */}
+      <div className="hero">
       <div className="logo-wrap"><img src={LOGO_URL} alt="Shield Low Voltage" /></div>
-
+      <div className="hero-rule-line" aria-hidden="true" />
       <div className="header">
         <h1>{report.title}</h1>
         <p>
@@ -90,6 +92,7 @@ export default function ReportPage() {
             .filter(Boolean)
             .join(' · ')}
         </p>
+      </div>
       </div>
 
       {report.summary && (
