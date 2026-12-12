@@ -263,10 +263,12 @@ export default function ChangeOrderPage() {
         </div>
       )}
 
+      {/* Same brushed-silver hero card as the estimate page (Kyle 2026-12-12). */}
+      <div className="hero">
       <div className="logo-wrap">
         <img src={LOGO_URL} alt="Shield Low Voltage" />
       </div>
-
+      <div className="hero-rule-line" aria-hidden="true" />
       <div className="header">
         <h1>Change Order {co.number}</h1>
         <p>
@@ -275,6 +277,7 @@ export default function ChangeOrderPage() {
         <div style={{ marginTop: 8 }}>
           <span className={`status-pill ${statusPillClass}`}>{resolvedStatus}</span>
         </div>
+      </div>
       </div>
 
       {co.reason && (
