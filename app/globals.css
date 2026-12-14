@@ -564,3 +564,12 @@ input.gc-late{border-color:var(--amber);}
 
 /* What an add-on is and why you'd want it (estimate_sections[].description). */
 .addon-note { font-size: 13.5px; line-height: 1.5; color: var(--text-2); margin: 10px 0 0; white-space: pre-wrap; }
+
+/* Documents that go with the estimate (camera coverage plan, assessment). */
+.estimate-doc { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-top: 10px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface-2); text-decoration: none; color: var(--text); min-height: 56px; }
+.estimate-doc:hover { border-color: var(--link); }
+.estimate-doc-icon { flex: none; width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--equip); background: var(--equip-tint); }
+.estimate-doc-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.estimate-doc-title { font-size: 15px; font-weight: 700; }
+.estimate-doc-summary { font-size: 12.5px; line-height: 1.4; color: var(--text-3); }
+.estimate-doc-open { flex: none; font-size: 13px; font-weight: 700; color: var(--link); white-space: nowrap; }
