@@ -1106,7 +1106,11 @@ export default function EstimatePage() {
                   tier.is_premium && !tier.is_recommended ? 'tier-btn-premium' : '',
                 ].filter(Boolean).join(' ')}
                 onClick={() => setSelectedTierIndex(tier.index)}
+                aria-pressed={selectedTierIndex === tier.index}
               >
+                {selectedTierIndex === tier.index && (
+                  <span className="tier-viewing">✓ Viewing</span>
+                )}
                 {tier.is_recommended && (
                   <span className="tier-star">⭐</span>
                 )}
