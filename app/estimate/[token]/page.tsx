@@ -322,7 +322,10 @@ export default function EstimatePage() {
     return 'equipment';
   };
 
-  const renderEquipmentRow = (item: LineItem, i: number, replacedBy?: string) => {
+  // `credit`: on an upgrade add-on, the line that takes the place of a base
+  // item shows its full price struck through and the price after the item it
+  // replaces comes off (Kyle 2026-12-14).
+  const renderEquipmentRow = (item: LineItem, i: number, replacedBy?: string, credit?: number) => {
     const grossTotal = (item.quantity ?? 0) * (item.unit_price ?? 0);
     const itemDiscount = Math.max(0, Math.min(Number(item.discount_amount ?? 0), grossTotal));
     const lineTotal = item.total ?? (grossTotal - itemDiscount);
@@ -442,7 +445,15 @@ export default function EstimatePage() {
                       {fmt(grossTotal)}
                     </div>
                   )}
-                  <Currency amount={lineTotal} />
+                  {credit && credit > 0.005 ? (
+                    <>
+                      <div style={{ fontSize: 12, color: 'var(--text-3)', textDecoration: 'line-through' }}>{fmt(lineTotal)}</div>
+                      <Currency amount={lineTotal - credit} />
+                      <div className="equipment-discount">−{fmt(credit)} for the item it replaces</div>
+                    </>
+                  ) : (
+                    <Currency amount={lineTotal} />
+                  )}
                   {item.is_recurring && (
                     <span style={{ fontSize: 12, color: 'var(--text-3)' }}>/mo</span>
                   )}
@@ -1408,6 +1419,13 @@ export default function EstimatePage() {
             const isUpgrade = !!upgrade && upgrade.replaced.length > 0;
             const signed = (n: number) => (n < -0.005 ? `−${fmt(-n)}` : `+${fmt(n)}`);
             const price = isUpgrade ? signed(upgrade!.net) : fmt(subtotal);
+            // The replaced item's price comes off the add-on's largest line, when that line covers it.
+            const amt = (li: LineItem) => Number(li.total ?? (li.quantity ?? 0) * (li.unit_price ?? 0) - Number(li.discount_amount ?? 0));
+            let creditIdx = -1;
+            if (isUpgrade && !added && upgrade!.replacedTotal > 0.005) {
+              items.forEach((li, i) => { if (!li.is_recurring && (creditIdx < 0 || amt(li) > amt(items[creditIdx]))) creditIdx = i; });
+              if (creditIdx >= 0 && amt(items[creditIdx]) < upgrade!.replacedTotal) creditIdx = -1;
+            }
             return (
               <div key={section.name} className={added ? 'addon addon-added' : 'addon'}>
                 <div style={{ display: 'flex', alignItems: 'stretch', justifyContent: 'space-between', gap: 12 }}>
@@ -1438,7 +1456,7 @@ export default function EstimatePage() {
                     {added ? 'Remove from estimate' : `＋ ${isUpgrade ? 'Upgrade' : 'Add to'} my estimate — ${price}`}
                   </button>
                 )}
-                {items.map((item, idx) => renderEquipmentRow(item, idx))}
+                {items.map((item, idx) => renderEquipmentRow(item, idx, undefined, idx === creditIdx ? upgrade!.replacedTotal : undefined))}
               </div>
             );
           })}
