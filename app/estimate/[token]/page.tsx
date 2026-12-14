@@ -141,7 +141,7 @@ type EstimateResponse = {
   /** Shared (non-tiered) labor with the crew math, from the edge function. */
   labor?: LaborInfo | null;
   line_items?: LineItem[] | null;
-  estimate_sections?: { name: string; isReference?: boolean; customerAddable?: boolean; replacesItemIds?: string[] | null }[] | null;
+  estimate_sections?: { name: string; isReference?: boolean; customerAddable?: boolean; replacesItemIds?: string[] | null; description?: string | null }[] | null;
   logo_url?: string | null;
   expired?: boolean;
   is_tiered?: boolean;
@@ -226,6 +226,14 @@ function Currency({ amount }: { amount: number }) {
       <span style={{ fontSize: '0.65em', opacity: 0.72 }}>{formatted.slice(dot)}</span>
     </>
   );
+}
+
+// Add-on titles: the card and its tag already say "optional", so the prefix
+// techs put on the section name ("Optional: …", "Reference — …") is dropped
+// for display only (Kyle 2026-12-14). The stored name is unchanged.
+function addonTitle(name: string): string {
+  const t = name.replace(/^(optional|reference|only if needed)\s*[—–:-]\s*/i, '').trim();
+  return t || name;
 }
 
 export default function EstimatePage() {
@@ -1406,7 +1414,7 @@ export default function EstimatePage() {
                   <div style={{ display: 'flex', alignItems: 'stretch', gap: 10, minWidth: 0 }}>
                     <div style={{ minWidth: 0 }}>
                       <span className="addon-tag">{added ? 'Added' : 'Optional'}</span>
-                      <div style={{ fontSize: 16, fontWeight: 700, letterSpacing: 0.4, color: 'var(--text)', textTransform: 'uppercase' }}>{section.name}</div>
+                      <div style={{ fontSize: 16, fontWeight: 700, letterSpacing: 0.4, color: 'var(--text)', textTransform: 'uppercase' }}>{addonTitle(section.name)}</div>
                       <div style={{ fontSize: 11, fontWeight: 600, color: accent, marginTop: 2 }}>
                         {added ? '✓ Added to your total' : 'Priced for reference — not included in total'}
                       </div>
@@ -1419,6 +1427,9 @@ export default function EstimatePage() {
                   </div>
                   <span style={{ fontSize: 14, fontWeight: 700, color: accent, alignSelf: 'center', flexShrink: 0, fontVariantNumeric: 'tabular-nums' }}>{price}</span>
                 </div>
+                {String(section.description ?? '').trim() !== '' && (
+                  <p className="addon-note">{String(section.description).trim()}</p>
+                )}
                 {addable && !terminal && (
                   <button
                     onClick={() => toggleSection(section.name)}
