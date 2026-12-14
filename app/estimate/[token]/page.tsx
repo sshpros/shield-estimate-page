@@ -1108,9 +1108,6 @@ export default function EstimatePage() {
                 onClick={() => setSelectedTierIndex(tier.index)}
                 aria-pressed={selectedTierIndex === tier.index}
               >
-                {selectedTierIndex === tier.index && (
-                  <span className="tier-viewing">✓ Viewing</span>
-                )}
                 {tier.is_recommended && (
                   <span className="tier-star">⭐</span>
                 )}
