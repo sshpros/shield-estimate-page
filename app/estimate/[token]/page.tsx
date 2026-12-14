@@ -141,6 +141,8 @@ type EstimateResponse = {
   /** Shared (non-tiered) labor with the crew math, from the edge function. */
   labor?: LaborInfo | null;
   line_items?: LineItem[] | null;
+  /** Documents that go with this estimate (camera coverage plan, assessment). */
+  documents?: { token: string; title: string; kind: string; summary: string }[] | null;
   estimate_sections?: { name: string; isReference?: boolean; customerAddable?: boolean; replacesItemIds?: string[] | null; description?: string | null }[] | null;
   logo_url?: string | null;
   expired?: boolean;
@@ -1110,6 +1112,34 @@ export default function EstimatePage() {
         )}
       </div>
 
+      {/* Documents that go with the estimate: a camera coverage plan, a
+          technology assessment. Each opens its own branded page. */}
+      {(data?.documents ?? []).length > 0 && (
+        <div className="card">
+          <div className="card-title">Included With Your Estimate</div>
+          {(data?.documents ?? []).map((doc) => (
+            <a
+              key={doc.token}
+              className="estimate-doc"
+              href={`/report/${doc.token}${isPreview ? '?preview=1' : ''}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span className="estimate-doc-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="M9 13h6M9 17h4" />
+                </svg>
+              </span>
+              <span className="estimate-doc-text">
+                <span className="estimate-doc-title">{doc.title}</span>
+                {doc.summary.trim() !== '' && <span className="estimate-doc-summary">{doc.summary.trim()}</span>}
+              </span>
+              <span className="estimate-doc-open">View →</span>
+            </a>
+          ))}
+        </div>
+      )}
+
       {/* Tier picker — only shown for tiered estimates */}
       {isTiered && tiers.length > 0 && (
         <div className="card">
@@ -1127,12 +1157,6 @@ export default function EstimatePage() {
                 onClick={() => setSelectedTierIndex(tier.index)}
                 aria-pressed={selectedTierIndex === tier.index}
               >
-                {tier.is_recommended && (
-                  <span className="tier-star">⭐</span>
-                )}
-                {tier.is_premium && !tier.is_recommended && (
-                  <span className="tier-star">👑</span>
-                )}
                 <span className="tier-label">{tier.label}</span>
                 <span className="tier-total"><Currency amount={tier.total} /></span>
                 {tier.is_recommended && (
