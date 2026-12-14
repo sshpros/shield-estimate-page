@@ -1386,26 +1386,26 @@ export default function EstimatePage() {
       </div>
 
       {referenceBlocks.length > 0 && (
-        <div className="card">
+        <div className="card addons-card">
           <div className="card-title">Optional Add-Ons — Priced for Reference</div>
-          <p style={{ fontSize: 12, color: 'var(--text-3)', margin: '0 0 4px' }}>
-            These are not part of your estimate total. Browse pricing and tap Add to include one.
+          <p className="addons-intro">
+            These are <b>not part of your estimate total</b>. Browse pricing and tap Add to include one.
           </p>
           {referenceBlocks.map(({ section, items, subtotal }) => {
             const added = addedSet.has(section.name);
             const addable = addableSectionNames.has(section.name);
-            const accent = added ? 'var(--green)' : 'var(--amber)';
+            const accent = added ? 'var(--green)' : 'var(--orange)';
             // Upgrade: priced at the net change, naming what it replaces.
             const upgrade = upgrades.get(section.name);
             const isUpgrade = !!upgrade && upgrade.replaced.length > 0;
             const signed = (n: number) => (n < -0.005 ? `−${fmt(-n)}` : `+${fmt(n)}`);
             const price = isUpgrade ? signed(upgrade!.net) : fmt(subtotal);
             return (
-              <div key={section.name} style={{ marginTop: 18 }}>
+              <div key={section.name} className={added ? 'addon addon-added' : 'addon'}>
                 <div style={{ display: 'flex', alignItems: 'stretch', justifyContent: 'space-between', gap: 12 }}>
                   <div style={{ display: 'flex', alignItems: 'stretch', gap: 10, minWidth: 0 }}>
-                    <span style={{ width: 4, borderRadius: 2, background: accent, flexShrink: 0 }} />
                     <div style={{ minWidth: 0 }}>
+                      <span className="addon-tag">{added ? 'Added' : 'Optional'}</span>
                       <div style={{ fontSize: 16, fontWeight: 700, letterSpacing: 0.4, color: 'var(--text)', textTransform: 'uppercase' }}>{section.name}</div>
                       <div style={{ fontSize: 11, fontWeight: 600, color: accent, marginTop: 2 }}>
                         {added ? '✓ Added to your total' : 'Priced for reference — not included in total'}
