@@ -234,7 +234,7 @@ export function FrontMatter({ data, title, preparedFor, address, rev, date }: {
   return (
     <div className="fm">
       <CoverPage cover={data.cover} title={title} preparedFor={preparedFor} address={address} rev={rev} date={date} />
-      <LegendPage groups={data.legendFull} />
+      {data.legendFull.length > 0 && <LegendPage groups={data.legendFull} />}
       {/* Wall-plate and display elevations share one page (Kyle 2026-10-08). */}
       {(data.wallPlates.length > 0 || data.displays.sizes.length > 0) && (
         <div className="fm-page fm-elevpage">
