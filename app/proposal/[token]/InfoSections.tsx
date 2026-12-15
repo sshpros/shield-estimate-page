@@ -26,7 +26,19 @@ export const rowsFromText = (text: string): string[][] =>
   text.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => l.split("|").map((c) => c.trim()));
 export const rowsToText = (rows: string[][] | undefined): string => (rows ?? []).map((r) => r.join(" | ")).join("\n");
 
+/** A cell or line may open with a colour dot: "{#2456c8} O-13". */
 function inline(text: string): ReactNode[] {
+  const dot = text.match(/^\{(#[0-9a-fA-F]{6})\}\s*/);
+  if (dot) {
+    return [
+      <span key="dot" style={{ display: "inline-block", width: ".7em", height: ".7em", borderRadius: "50%", background: dot[1], marginRight: ".45em", verticalAlign: "baseline" }} />,
+      ...inlineText(text.slice(dot[0].length)),
+    ];
+  }
+  return inlineText(text);
+}
+
+function inlineText(text: string): ReactNode[] {
   return text.split(/(\*\*[^*]+\*\*)/g).filter(Boolean).map((part, i) =>
     part.startsWith("**") && part.endsWith("**") ? <b key={i}>{part.slice(2, -2)}</b> : <span key={i}>{part}</span>);
 }
