@@ -1421,6 +1421,9 @@ export default function EstimatePage() {
                 {cheapest ? ` — from ${fmt(cheapest.monthly_amount)}/mo` : ''}.
                 {allZero ? ' No interest or fees.' : ' Financing charges shown per plan.'} Choose a plan when you accept.
               </div>
+              <div style={{ fontSize: 12, color: 'var(--text-2)', marginTop: 4 }}>
+                Offered in-house by Shield Low Voltage as a courtesy. No credit check, no application and no third-party lender.
+              </div>
             </div>
           );
         })()}
