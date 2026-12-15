@@ -1445,6 +1445,21 @@ export default function EstimatePage() {
         )}
       </div>
 
+      {/* Accept right under the total, where people look for it; the add-ons
+          and the full buttons follow below (Kyle 2026-12-15). */}
+      {!terminal && mode === 'view' && referenceBlocks.length > 0 && (
+        <div style={{ margin: '14px 0 18px' }}>
+          <div className="glow-wrap">
+            <button className="btn btn-primary" onClick={() => respond('accept')}>
+              {isTiered ? `Accept ${activeTier?.label ?? ''} Package` : 'Accept Estimate'}
+            </button>
+          </div>
+          <div style={{ textAlign: 'center', fontSize: 12, color: 'var(--text-3)', marginTop: 8 }}>
+            Optional add-ons are just below. You can add one before or after you tap Accept. Nothing is final until you sign.
+          </div>
+        </div>
+      )}
+
       {referenceBlocks.length > 0 && (
         <div className="card addons-card">
           <div className="card-title">Optional Add-Ons — Priced for Reference</div>
@@ -1591,8 +1606,7 @@ export default function EstimatePage() {
                   How would you like to pay?
                 </div>
                 <button
-                  className={`reason-pill ${multiPayMonths === 0 ? 'active' : ''}`}
-                  style={{ display: 'block', width: '100%', textAlign: 'left', marginBottom: 6, borderRadius: 14 }}
+                  className={`pay-pill pay-std ${multiPayMonths === 0 ? 'active' : ''}`}
                   onClick={() => setMultiPayMonths(0)}
                 >
                   Standard{estimate.deposit_required && depositAmount != null
@@ -1604,7 +1618,7 @@ export default function EstimatePage() {
                   ['Finance the full amount', plansFullAmount],
                 ] as [string, MultiPayPlan[]][]).filter(([, group]) => group.length > 0).map(([heading, group]) => (
                   <div key={heading}>
-                    <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.4, textTransform: 'uppercase', color: 'var(--text-3)', margin: '10px 0 6px' }}>
+                    <div className={`pay-heading ${group[0]?.after_deposit ? 'pay-dep' : 'pay-full'}`}>
                       Multi-Pay — {heading}
                     </div>
                     {group.map((p) => {
@@ -1613,8 +1627,7 @@ export default function EstimatePage() {
                   return (
                     <button
                       key={`${p.months}-${p.after_deposit ? 'd' : 'f'}`}
-                      className={`reason-pill ${multiPayMonths === p.months && (p.after_deposit === true) === multiPayAfterDeposit ? 'active' : ''}`}
-                      style={{ display: 'block', width: '100%', textAlign: 'left', marginBottom: 6, borderRadius: 14 }}
+                      className={`pay-pill ${p.after_deposit ? 'pay-dep' : 'pay-full'} ${multiPayMonths === p.months && (p.after_deposit === true) === multiPayAfterDeposit ? 'active' : ''}`}
                       onClick={() => { setMultiPayMonths(p.months); setMultiPayAfterDeposit(p.after_deposit === true); }}
                     >
                       {p.after_deposit

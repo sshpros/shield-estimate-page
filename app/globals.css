@@ -201,6 +201,19 @@ input, textarea { font-family: inherit; }
 .reason-pill { padding: 10px 14px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); font-size: 14px; border: 1px solid var(--border-strong); margin: 4px 4px 4px 0; display: inline-block; }
 .reason-pill.active { background: rgba(239,68,68,.15); border-color: rgba(239,68,68,.5); color: var(--red); }
 
+/* Ways to pay: each kind has its own calm colour, and the chosen one fills in
+   with a check. Never the decline red (Kyle 2026-12-15). */
+.pay-pill { --pay: 26,89,196; position: relative; display: block; width: 100%; text-align: left; margin-bottom: 6px; padding: 11px 40px 11px 16px; border-radius: 14px; background: var(--surface-2); color: var(--text); font-size: 14px; border: 1px solid var(--border-strong); border-left: 4px solid rgba(var(--pay),.55); cursor: pointer; transition: background .15s, border-color .15s, box-shadow .15s; }
+.pay-pill.pay-std { --pay: 59,130,246; }
+.pay-pill.pay-dep { --pay: 34,160,107; }
+.pay-pill.pay-full { --pay: 13,148,136; }
+.pay-pill:hover { border-color: rgba(var(--pay),.55); }
+.pay-pill.active { background: rgba(var(--pay),.13); border-color: rgb(var(--pay)); border-left-color: rgb(var(--pay)); box-shadow: 0 0 0 1px rgb(var(--pay)) inset; font-weight: 600; }
+.pay-pill.active::after { content: "✓"; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; border-radius: 50%; background: rgb(var(--pay)); color: #fff; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.pay-heading { font-size: 11px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; margin: 10px 0 6px; }
+.pay-heading.pay-dep { color: rgb(34,160,107); }
+.pay-heading.pay-full { color: rgb(13,148,136); }
+
 .loading, .error-state { text-align: center; padding: 80px 20px; color: var(--text-3); }
 .error-state h2 { color: var(--text); font-size: 22px; margin-bottom: 8px; }
 
