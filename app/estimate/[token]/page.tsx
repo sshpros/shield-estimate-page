@@ -161,6 +161,9 @@ type EstimateResponse = {
     mins: { m3: number; m6: number; m12: number };
     pcts: { p3: number; p6: number; p12: number };
     after_deposit?: boolean;
+    /** Both ways to pay are offered: deposit + finance the rest, or finance it all. */
+    both_ways?: boolean;
+    prefers_after_deposit?: boolean;
   };
 };
 
@@ -249,6 +252,9 @@ export default function EstimatePage() {
   const [submitting, setSubmitting] = useState(false);
   const [signatureName, setSignatureName] = useState('');
   const [multiPayMonths, setMultiPayMonths] = useState(0);
+  // Which way the chosen plan is paid: deposit today and finance the rest
+  // (true), or finance the whole amount (false).
+  const [multiPayAfterDeposit, setMultiPayAfterDeposit] = useState(false);
   const [declineReason, setDeclineReason] = useState('');
   const [declineNotes, setDeclineNotes] = useState('');
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
@@ -835,32 +841,33 @@ export default function EstimatePage() {
       ] as [number, number, number][]
     )
       .filter(([, min]) => total >= min)
-      .map(([months, , pct]): MultiPayPlan => {
-        if (afterDeposit) {
-          const balance = round2(round2(total) - dep);
-          const charge = round2(balance * (pct / 100));
-          const financed = round2(balance + charge);
-          return {
-            months,
-            monthly_amount: round2(financed / months),
-            finance_pct: pct,
-            finance_charge: charge,
-            after_deposit: true,
-            deposit_amount: dep,
-            financed_balance: balance,
-          };
-        }
+      .flatMap(([months, , pct]): MultiPayPlan[] => {
         const financedTotal = round2(total * (1 + pct / 100));
-        return {
+        const classic: MultiPayPlan = {
           months,
           monthly_amount: round2(financedTotal / months),
           finance_pct: pct,
           finance_charge: round2(financedTotal - total),
         };
+        if (!afterDeposit) return [classic];
+        const balance = round2(round2(total) - dep);
+        const charge = round2(balance * (pct / 100));
+        const financed = round2(balance + charge);
+        const withDeposit: MultiPayPlan = {
+          months,
+          monthly_amount: round2(financed / months),
+          finance_pct: pct,
+          finance_charge: charge,
+          after_deposit: true,
+          deposit_amount: dep,
+          financed_balance: balance,
+        };
+        // Older estimates' data offers one way only; newer offers both.
+        return cfg.both_ways ? [withDeposit, classic] : [withDeposit];
       });
   }, [data, isTiered, activeTier, addedSet, totals, depositAmount]);
-  // Deposit + balance plans keep the normal deposit due today.
-  const mpAfterDeposit = effectiveMultiPay.some((p) => p.after_deposit === true);
+  const plansWithDeposit = effectiveMultiPay.filter((p) => p.after_deposit === true);
+  const plansFullAmount = effectiveMultiPay.filter((p) => p.after_deposit !== true);
 
   const submit = async (payload: any) => {
     // Preview mode: simulate the interaction without writing anything to the DB.
@@ -930,7 +937,8 @@ export default function EstimatePage() {
 
   // A plan picked on one option may not be offered on the option being
   // accepted; only a plan that is still offered is sent or named on the button.
-  const planChosen = multiPayMonths > 0 && effectiveMultiPay.some((p) => p.months === multiPayMonths);
+  const planChosen = multiPayMonths > 0 && effectiveMultiPay.some(
+    (p) => p.months === multiPayMonths && (p.after_deposit === true) === multiPayAfterDeposit);
 
   const handleAccept = () => {
     const pad = sigRef.current;
@@ -953,7 +961,7 @@ export default function EstimatePage() {
       customer_signature_name: signatureName.trim(),
       ...(isTiered ? { accepted_tier_index: selectedTierIndex } : {}),
       ...(addedSet.size > 0 ? { accepted_section_names: Array.from(addedSet) } : {}),
-      ...(planChosen ? { multi_pay_months: multiPayMonths } : {}),
+      ...(planChosen ? { multi_pay_months: multiPayMonths, multi_pay_after_deposit: multiPayAfterDeposit } : {}),
     });
   };
 
@@ -1392,8 +1400,10 @@ export default function EstimatePage() {
           const plans = (isTiered ? activeTier?.multi_pay : data?.multi_pay) ?? [];
           if (!plans.length || mode === 'accept') return null;
           const allZero = plans.every((p) => Number(p.finance_pct ?? 0) <= 0.005);
-          const cheapest = plans[plans.length - 1];
-          const afterDep = cheapest?.after_deposit === true;
+          const cheapest = plans.reduce((lo, p) => (p.monthly_amount < lo.monthly_amount ? p : lo), plans[0]);
+          const withDep = plans.filter((p) => p.after_deposit === true);
+          const fullAmt = plans.filter((p) => p.after_deposit !== true);
+          const lengths = Array.from(new Set(plans.map((p) => p.months))).join(', ');
           return (
             <div style={{
               marginTop: 10, padding: '10px 12px', borderRadius: 10,
@@ -1403,9 +1413,11 @@ export default function EstimatePage() {
                 💳 MULTI-PAY AVAILABLE{allZero ? ' — 0% FINANCING' : ''}
               </span>
               <div style={{ fontSize: 12, color: 'var(--text-2)', marginTop: 3 }}>
-                {afterDep
-                  ? `Pay your ${fmt(cheapest.deposit_amount ?? 0)} deposit, then split the balance into ${plans.map((p) => p.months).join(', ')} monthly payments`
-                  : `Split into ${plans.map((p) => p.months).join(', ')} monthly payments`}
+                {withDep.length && fullAmt.length
+                  ? `Pay your ${fmt(withDep[0].deposit_amount ?? 0)} deposit and split the balance, or split the full amount, into ${lengths} monthly payments`
+                  : withDep.length
+                  ? `Pay your ${fmt(withDep[0].deposit_amount ?? 0)} deposit, then split the balance into ${lengths} monthly payments`
+                  : `Split into ${lengths} monthly payments`}
                 {cheapest ? ` — from ${fmt(cheapest.monthly_amount)}/mo` : ''}.
                 {allZero ? ' No interest or fees.' : ' Financing charges shown per plan.'} Choose a plan when you accept.
               </div>
@@ -1418,7 +1430,7 @@ export default function EstimatePage() {
               // With Multi-Pay on the table the amount due at approval depends
               // on the plan the customer picks — don't promise a number.
               // Deposit + balance keeps one deposit for every option.
-              const mpOffered = effectiveMultiPay.length > 0 && !mpAfterDeposit;
+              const mpOffered = plansFullAmount.length > 0;
               if (estimate.deposit_paid) {
                 return mpOffered ? '✓ First payment received' : `✓ Deposit of ${fmt(depositAmount)} received`;
               }
@@ -1577,26 +1589,34 @@ export default function EstimatePage() {
                 </div>
                 <button
                   className={`reason-pill ${multiPayMonths === 0 ? 'active' : ''}`}
-                  style={{ display: 'block', width: '100%', textAlign: 'left', marginBottom: 6 }}
+                  style={{ display: 'block', width: '100%', textAlign: 'left', marginBottom: 6, borderRadius: 14 }}
                   onClick={() => setMultiPayMonths(0)}
                 >
                   Standard{estimate.deposit_required && depositAmount != null
                     ? ` — ${fmt(depositAmount)} deposit today, balance at completion`
                     : ' — full balance invoiced'}
                 </button>
-                {plans.map((p) => {
+                {([
+                  ['Deposit today, finance the rest', plansWithDeposit],
+                  ['Finance the full amount', plansFullAmount],
+                ] as [string, MultiPayPlan[]][]).filter(([, group]) => group.length > 0).map(([heading, group]) => (
+                  <div key={heading}>
+                    <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.4, textTransform: 'uppercase', color: 'var(--text-3)', margin: '10px 0 6px' }}>
+                      Multi-Pay — {heading}
+                    </div>
+                    {group.map((p) => {
                   const pct = Number(p.finance_pct ?? 0);
                   const zeroPct = pct <= 0.005;
                   return (
                     <button
-                      key={p.months}
-                      className={`reason-pill ${multiPayMonths === p.months ? 'active' : ''}`}
-                      style={{ display: 'block', width: '100%', textAlign: 'left', marginBottom: 6 }}
-                      onClick={() => setMultiPayMonths(p.months)}
+                      key={`${p.months}-${p.after_deposit ? 'd' : 'f'}`}
+                      className={`reason-pill ${multiPayMonths === p.months && (p.after_deposit === true) === multiPayAfterDeposit ? 'active' : ''}`}
+                      style={{ display: 'block', width: '100%', textAlign: 'left', marginBottom: 6, borderRadius: 14 }}
+                      onClick={() => { setMultiPayMonths(p.months); setMultiPayAfterDeposit(p.after_deposit === true); }}
                     >
                       {p.after_deposit
-                        ? `Multi-Pay — ${fmt(p.deposit_amount ?? 0)} deposit today, then ${p.months} monthly payments of ${fmt(p.monthly_amount)}`
-                        : `Multi-Pay — ${p.months} monthly payments of ${fmt(p.monthly_amount)}`}
+                        ? `${fmt(p.deposit_amount ?? 0)} deposit today, then ${p.months} monthly payments of ${fmt(p.monthly_amount)}`
+                        : `${p.months} monthly payments of ${fmt(p.monthly_amount)}`}
                       {zeroPct && (
                         <span style={{
                           display: 'inline-block', marginLeft: 8, padding: '2px 8px', borderRadius: 999,
@@ -1617,7 +1637,9 @@ export default function EstimatePage() {
                       </span>
                     </button>
                   );
-                })}
+                    })}
+                  </div>
+                ))}
               </div>
             );
           })()}
@@ -1655,7 +1677,7 @@ export default function EstimatePage() {
           >
             {submitting
               ? 'Submitting…'
-              : planChosen && mpAfterDeposit
+              : planChosen && multiPayAfterDeposit
               ? 'Accept & Continue to Deposit'
               : planChosen
               ? 'Accept & Pay First Installment'
