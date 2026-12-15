@@ -928,6 +928,10 @@ export default function EstimatePage() {
     );
   };
 
+  // A plan picked on one option may not be offered on the option being
+  // accepted; only a plan that is still offered is sent or named on the button.
+  const planChosen = multiPayMonths > 0 && effectiveMultiPay.some((p) => p.months === multiPayMonths);
+
   const handleAccept = () => {
     const pad = sigRef.current;
     if (!pad || pad.isEmpty()) {
@@ -949,9 +953,7 @@ export default function EstimatePage() {
       customer_signature_name: signatureName.trim(),
       ...(isTiered ? { accepted_tier_index: selectedTierIndex } : {}),
       ...(addedSet.size > 0 ? { accepted_section_names: Array.from(addedSet) } : {}),
-      ...(multiPayMonths > 0 && effectiveMultiPay.some((p) => p.months === multiPayMonths)
-        ? { multi_pay_months: multiPayMonths }
-        : {}),
+      ...(planChosen ? { multi_pay_months: multiPayMonths } : {}),
     });
   };
 
@@ -1539,7 +1541,12 @@ export default function EstimatePage() {
                 className="btn btn-primary"
                 style={{ display: 'block', marginTop: 20, textDecoration: 'none' }}
               >
-                Pay Deposit — {fmt(depositAmount ?? 0)}
+                {/* After acceptance the link holds the amount actually due
+                    (the deposit, or a payment plan's first installment). The
+                    page's own figure was the option total x deposit percent,
+                    so a 12-month plan on $12,000 read "$6,000.00" beside an
+                    invoice asking for $1,000.00. */}
+                Pay Deposit — {fmt(Number(estimate.deposit_amount ?? 0) > 0 ? Number(estimate.deposit_amount) : (depositAmount ?? 0))}
               </a>
             )}
         </div>
@@ -1648,9 +1655,9 @@ export default function EstimatePage() {
           >
             {submitting
               ? 'Submitting…'
-              : multiPayMonths > 0 && mpAfterDeposit
+              : planChosen && mpAfterDeposit
               ? 'Accept & Continue to Deposit'
-              : multiPayMonths > 0
+              : planChosen
               ? 'Accept & Pay First Installment'
               : estimate.deposit_required
               ? 'Accept & Continue to Deposit'
