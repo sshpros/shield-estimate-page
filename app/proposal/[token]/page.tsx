@@ -9,6 +9,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { useParams } from 'next/navigation';
 import { FrontMatter, type FrontMatterData } from './FrontMatter';
 import { sectionLinks, type SectionLink } from './sectionLinks';
+import { InfoSectionView, isCommercialMode, type InfoSection } from './InfoSections';
 import type SignatureCanvasType from 'react-signature-canvas';
 
 const FN = 'https://fzzpdojbuwgmylmadupm.supabase.co/functions/v1/get-design-proposal';
@@ -32,7 +33,7 @@ type Section = {
 };
 type Snapshot = {
   publishedAt: string;
-  meta: { preparedFor: string; rev: string; subtitle: string; lede: string; terms: string; chips: string[] };
+  meta: { preparedFor: string; rev: string; subtitle: string; lede: string; terms: string; chips: string[]; mode?: string; info?: InfoSection[] };
   phase1: { total: number; floors: { floor: string; total: number; rooms: { room: string; total: number; rows: Row[] }[] }[] };
   sections: Section[];
   grand: number;
@@ -409,6 +410,11 @@ export default function ProposalPage() {
   // finalized. A proposal with no new pre-wire (e.g. a retrofit) approves the
   // full total instead, 50% to schedule and 50% on completion.
   const phased = prewire > 0;
+  // Commercial bids: no residential pre-wire wording; the Phase 1 schedule
+  // shows only when the design has priced drops.
+  const commercial = isCommercialMode(snap.meta);
+  const showPhase1 = !commercial || prewire > 0;
+  const infoAt = (place: 'before' | 'after') => (snap.meta.info ?? []).filter((x) => (x.place ?? 'before') === place);
   const half = (n: number) => Math.round(n * 50) / 100;
   const billTo = <>If your GC or builder handles payments, you have your own payment schedule, or we should bill a different contact or payment method, just let us know.</>;
 
@@ -437,7 +443,7 @@ export default function ProposalPage() {
 
       {snap.sheets.length > 0 && (
         <section id="drawings">
-          <div className="pp-band">Design Drawings — your home, planned device by device</div>
+          <div className="pp-band">{commercial ? 'Design Drawings — every device, placed on your plans' : 'Design Drawings — your home, planned device by device'}</div>
           <p className="pp-note">Click any drawing to open it full screen — zoom in to inspect every placement.</p>
           {snap.legend.length > 0 && (
             <div className="pp-legend">
@@ -457,6 +463,9 @@ export default function ProposalPage() {
         </section>
       )}
 
+      {infoAt('before').map((x) => <InfoSectionView key={x.id} section={x} />)}
+
+      {showPhase1 && (
       <section id="roughin">
         <div className="pp-band"><span>Phase 1 · Rough-In — Structured Wiring</span><span>{money(snap.phase1.total)}</span></div>
         <p className="pp-note">The low-voltage pre-wire, pulled before drywall — every location bundles the correct cable, trim and labor. The foundation every system below plugs into.</p>
@@ -470,6 +479,7 @@ export default function ProposalPage() {
           </tbody>
         </table></div>
       </section>
+      )}
 
       {snap.sections.map((s) => (
         <section key={s.title} id={slug(s.title)}>
@@ -518,9 +528,9 @@ export default function ProposalPage() {
       ))}
 
       <section id="summary" className="pp-summary">
-        <h2 className="pp-h2">Investment Summary</h2>
+        <h2 className="pp-h2">{commercial ? 'Pricing Summary' : 'Investment Summary'}</h2>
         <table><tbody>
-          <tr><td><b>Phase 1</b> · Structured wiring (rough-in)</td><td className="n">{money(snap.phase1.total)}</td></tr>
+          {showPhase1 && <tr><td><b>Phase 1</b> · Structured wiring (rough-in)</td><td className="n">{money(snap.phase1.total)}</td></tr>}
           {snap.sections.filter((s) => !s.optional).map((s) => (
             <tr key={s.title}><td>{s.title}</td><td className="n">{money(s.total)}</td></tr>
           ))}
@@ -529,15 +539,19 @@ export default function ProposalPage() {
               {!approval && <button className="pp-link" onClick={() => toggle(s.title)}>Remove</button>}</td>
               <td className="n">{money(s.total)}</td></tr>
           ))}
-          <tr className="pp-grand"><td>{addedSecs.length ? 'Your total' : 'Full system'}</td><td className="n">{money(total)}</td></tr>
+          <tr className="pp-grand"><td>{addedSecs.length ? 'Your total' : commercial ? 'Base bid total' : 'Full system'}</td><td className="n">{money(total)}</td></tr>
           {optionalSecs.filter((s) => !added.includes(s.title)).map((s) => (
-            <tr key={s.title} className="pp-opt"><td>+ {isTbd(s) ? 'TBD' : 'Optional'} · {s.title}
+            <tr key={s.title} className="pp-opt"><td>+ {isTbd(s) ? 'TBD' : commercial ? 'Optional alternate' : 'Optional'} · {s.title}
               {!approval && <button className="pp-link" onClick={() => toggle(s.title)}>Add</button>}</td>
               <td className="n">{money(s.total)}</td></tr>
           ))}
         </tbody></table>
-        <p className="pp-note pp-final-note"><b>Only Phase 1 is final when you sign.</b> The Phase 1 structured wiring is what we lock in for rough-in. Every Phase 2 section can still be updated, changed, added or removed as you make decisions, and each one is finalized individually at Phase 2.</p>
+        {commercial
+          ? (optionalSecs.length > 0 ? <p className="pp-note pp-final-note">Optional alternates are not part of the base bid total. Each proceeds only if accepted separately. Amounts are before tax.</p> : null)
+          : <p className="pp-note pp-final-note"><b>Only Phase 1 is final when you sign.</b> The Phase 1 structured wiring is what we lock in for rough-in. Every Phase 2 section can still be updated, changed, added or removed as you make decisions, and each one is finalized individually at Phase 2.</p>}
       </section>
+
+      {infoAt('after').map((x) => <InfoSectionView key={x.id} section={x} />)}
 
       <section id="approve" className="pp-approve">
         {approval ? (
@@ -554,7 +568,9 @@ export default function ProposalPage() {
                 {approval.added_sections.length > 0 && <> (including {approval.added_sections.join(', ')})</>} total{' '}
                 {money(approval.approved_total - prewire)} for a full plan of {money(approval.approved_total)}; they can still be changed and customized as we trim out, and each is finalized individually at Phase 2.</p>
             )}
-            <p className="pp-note">Thank you! Next we&apos;ll send your deposit invoice for {money(half(phased ? prewire : approval.approved_total))} (50%{phased ? ' of the pre-wire' : ''}) to get you on the schedule. {billTo}</p>
+            {commercial
+              ? <p className="pp-note">Thank you! We&apos;ll be in touch to finalize the agreement and the schedule.</p>
+              : <p className="pp-note">Thank you! Next we&apos;ll send your deposit invoice for {money(half(phased ? prewire : approval.approved_total))} (50%{phased ? ' of the pre-wire' : ''}) to get you on the schedule. {billTo}</p>}
           </div>
         ) : (
           <>
