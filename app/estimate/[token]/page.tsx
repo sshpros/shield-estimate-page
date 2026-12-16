@@ -317,6 +317,10 @@ export default function EstimatePage() {
     const hourlyUnit = ['hr', 'hrs', 'hour', 'hours'].includes(unit);
     const isLabor = (item.category ?? '').trim().toLowerCase() === 'labor' || hourlyUnit;
     if (!isLabor) return null;
+    // A line billed as one lump (quantity 1) can state its hours in the name,
+    // "… (est. 6.75 hrs)". Show those hours, not "Est. 1 hr" (Kyle 2026-12-15).
+    const stated = (item.name ?? '').match(/\(est\.\s*([\d.]+)\s*(?:hrs?|hours?)\)/i);
+    if (stated && Number(stated[1]) > 0) { const h = Number(stated[1]); return `Est. ${h} ${h === 1 ? 'hr' : 'hrs'}`; }
     const qty = Math.round(Number(item.quantity ?? 0) * 100) / 100;
     if (hourlyUnit || /\b(hours?|hrs?)\b/i.test(item.name ?? '')) return `Est. ${qty} ${qty === 1 ? 'hr' : 'hrs'}`;
     return `Qty ${qty}`;
