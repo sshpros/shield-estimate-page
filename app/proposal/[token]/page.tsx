@@ -390,10 +390,20 @@ export default function ProposalPage() {
   if (err) return <div className="pp-err">{err}</div>;
   if (!snap) return <div className="pp-err">Loading your proposal…</div>;
 
+  // The jump-bar name for a section. First word, without the comma or dash
+  // that followed it in the title ("Recording," → "Recording"). Commercial
+  // bids have longer, look-alike titles ("Addendum 1 — …", "Cat 6A Cabling — …"),
+  // so they keep the lead phrase, up to three words.
+  const navLabel = (title: string, commercial: boolean) => {
+    const lead = title.split(/\s+[—–-]\s+|,|\s+·\s+/)[0].trim();
+    const words = (lead || title).split(/\s+/).filter(Boolean);
+    const out = commercial ? words.slice(0, 3).join(' ') : (words[0] ?? title);
+    return out.replace(/[\s,;:&—–-]+$/u, '') || title;
+  };
   const navItems = [
     ...(snap.sheets.length ? [{ id: 'drawings', label: 'Drawings' }] : []),
     { id: 'roughin', label: 'Pre-Wire' },
-    ...snap.sections.map((s) => ({ id: slug(s.title), label: s.title.split(' ')[0] })),
+    ...snap.sections.map((s) => ({ id: slug(s.title), label: navLabel(s.title, snap.meta.mode === 'commercial') })),
     { id: 'summary', label: 'Summary' },
     { id: 'approve', label: approval ? 'Approved' : 'Approve' },
   ];
@@ -438,7 +448,7 @@ export default function ProposalPage() {
       <div className="pp-lede">{snap.meta.lede}</div>
 
       <nav className="pp-nav">
-        {navItems.map((n) => <a key={n.id} href={`#${n.id}`}>{n.label}</a>)}
+        {navItems.filter((n) => n.id !== 'roughin' || showPhase1).map((n) => <a key={n.id} href={`#${n.id}`}>{n.label}</a>)}
       </nav>
 
       {snap.sheets.length > 0 && (
