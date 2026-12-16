@@ -38,9 +38,14 @@ function inline(text: string): ReactNode[] {
   return inlineText(text);
 }
 
+/** Bold (**text**) and web links ([text](https://…)); anything else is plain text. */
 function inlineText(text: string): ReactNode[] {
-  return text.split(/(\*\*[^*]+\*\*)/g).filter(Boolean).map((part, i) =>
-    part.startsWith("**") && part.endsWith("**") ? <b key={i}>{part.slice(2, -2)}</b> : <span key={i}>{part}</span>);
+  return text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g).filter(Boolean).map((part, i) => {
+    if (part.startsWith("**") && part.endsWith("**")) return <b key={i}>{part.slice(2, -2)}</b>;
+    const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
+    if (link) return <a key={i} href={link[2]} target="_blank" rel="noopener noreferrer" style={{ color: "#1244d3", fontWeight: 600, textDecoration: "underline" }}>{link[1]}</a>;
+    return <span key={i}>{part}</span>;
+  });
 }
 
 export function infoBlocks(body: string): { kind: "p" | "ul" | "h"; lines: string[] }[] {
