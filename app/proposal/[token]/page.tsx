@@ -616,7 +616,7 @@ export default function ProposalPage() {
                 ? <SigCanvas ref={sigRef} canvasProps={{ className: 'signature-pad' }} penColor="#000" />
                 : <div style={{ padding: 24, textAlign: 'center' }}>Loading signature pad…</div>}
             </div>
-            <div className="signature-hint">Sign above with your finger, stylus or mouse ·{' '}
+            <div className="signature-hint">Sign on the line with your finger, stylus or mouse ·{' '}
               <button className="pp-link" onClick={() => sigRef.current?.clear()}>Clear</button></div>
             <input className="input" placeholder="Type your full name" value={signerName}
               onChange={(e) => setSignerName(e.target.value)} autoComplete="name" />

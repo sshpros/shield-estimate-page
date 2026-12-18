@@ -515,7 +515,7 @@ export default function ChangeOrderPage() {
                   </div>
                 )}
               </div>
-              <div className="signature-hint">Sign above with your finger or stylus</div>
+              <div className="signature-hint">Sign on the line with your finger, stylus or mouse</div>
               <button
                 className="btn btn-secondary"
                 style={{ marginBottom: 10 }}
