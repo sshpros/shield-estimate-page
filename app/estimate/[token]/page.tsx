@@ -1613,17 +1613,18 @@ export default function EstimatePage() {
                   className={`pay-pill pay-std ${multiPayMonths === 0 ? 'active' : ''}`}
                   onClick={() => setMultiPayMonths(0)}
                 >
-                  Standard{estimate.deposit_required && depositAmount != null
-                    ? ` — ${fmt(depositAmount)} deposit today, balance at completion`
-                    : ' — full balance invoiced'}
+                  {/* Plain words (Kyle 2026-12-18): no "Standard" or "Multi-Pay", which are our names, not the customer's. */}
+                  {estimate.deposit_required && depositAmount != null
+                    ? `${fmt(depositAmount)} today, the rest when the work is done`
+                    : 'Pay in full when the work is done'}
                 </button>
                 {([
-                  ['Deposit today, finance the rest', plansWithDeposit],
-                  ['Finance the full amount', plansFullAmount],
+                  ['Or spread the rest over monthly payments', plansWithDeposit],
+                  ['Or spread the total over monthly payments', plansFullAmount],
                 ] as [string, MultiPayPlan[]][]).filter(([, group]) => group.length > 0).map(([heading, group]) => (
                   <div key={heading}>
                     <div className={`pay-heading ${group[0]?.after_deposit ? 'pay-dep' : 'pay-full'}`}>
-                      Multi-Pay — {heading}
+                      {heading}
                     </div>
                     {group.map((p) => {
                   const pct = Number(p.finance_pct ?? 0);
@@ -1635,8 +1636,8 @@ export default function EstimatePage() {
                       onClick={() => { setMultiPayMonths(p.months); setMultiPayAfterDeposit(p.after_deposit === true); }}
                     >
                       {p.after_deposit
-                        ? `${fmt(p.deposit_amount ?? 0)} deposit today, then ${p.months} monthly payments of ${fmt(p.monthly_amount)}`
-                        : `${p.months} monthly payments of ${fmt(p.monthly_amount)}`}
+                        ? `${fmt(p.deposit_amount ?? 0)} today, then ${p.months} payments of ${fmt(p.monthly_amount)}`
+                        : `${p.months} payments of ${fmt(p.monthly_amount)}`}
                       {zeroPct && (
                         <span style={{
                           display: 'inline-block', marginLeft: 8, padding: '2px 8px', borderRadius: 999,
@@ -1649,11 +1650,11 @@ export default function EstimatePage() {
                       <span style={{ display: 'block', fontSize: 11, opacity: 0.7, marginTop: 2 }}>
                         {p.after_deposit
                           ? (zeroPct
-                              ? `Deposit today; the ${fmt(p.financed_balance ?? 0)} balance auto-charges monthly starting next month. Zero interest, zero fees.`
-                              : `Deposit today; the ${fmt(p.financed_balance ?? 0)} balance auto-charges monthly starting next month. Includes a ${pct}% financing charge on the balance (${fmt(p.finance_charge ?? 0)}).`)
+                              ? 'Charged automatically each month, starting next month. No interest or fees.'
+                              : `Charged automatically each month, starting next month. Includes ${pct}% financing (${fmt(p.finance_charge ?? 0)}).`)
                           : zeroPct
-                          ? 'First payment today, then auto-charged monthly. Zero interest, zero fees — same price, just split up.'
-                          : `First payment today, then auto-charged monthly. Includes a ${pct}% financing charge (${fmt(p.finance_charge ?? 0)}).`}
+                          ? 'First payment today, then charged automatically each month. No interest or fees.'
+                          : `First payment today, then charged automatically each month. Includes ${pct}% financing (${fmt(p.finance_charge ?? 0)}).`}
                       </span>
                     </button>
                   );
