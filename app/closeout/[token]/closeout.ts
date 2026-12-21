@@ -80,6 +80,6 @@ const csvCell = (v: string | number | null) => {
 export function scheduleCsv(d: Closeout): string {
   const rows: (string | number | null)[][] = [['Cable label', 'Floor', 'Room', 'Device', 'Cable type', 'Jacket color', 'Runs to', 'Est. feet', 'Status']];
   for (const b of allBoxes(d)) for (const c of b.cables)
-    rows.push([c.label, b.floor_name, b.room_name, b.device, c.wire, c.color, c.destination, c.est_ft, c.pulled ? 'Installed' : 'Not installed']);
+    rows.push([c.label, b.floor_name, b.room_name, b.device, c.wire, c.color, c.destination, c.est_ft, c.pulled ? 'Installed' : b.state === 'partial' ? 'Partly run' : 'Not installed']);
   return rows.map((r) => r.map(csvCell).join(',')).join('\n');
 }
