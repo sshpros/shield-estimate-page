@@ -26,7 +26,7 @@ const tabFromHash = (): Tab => {
   return (TABS as readonly string[]).includes(h) ? (h as Tab) : 'overview';
 };
 
-const STATE_TEXT: Record<string, string> = { installed: 'Installed', partial: 'Partly installed', not_installed: 'Not installed' };
+const STATE_TEXT: Record<string, string> = { installed: 'Installed', partial: 'Partly run', not_installed: 'Not installed' };
 
 export default function CloseoutPage() {
   const { token } = useParams<{ token: string }>();
@@ -227,7 +227,7 @@ function SheetView({ data, floorCode, zoom, pick, onPick, system }: {
         <img src={sheet.url} alt={`${sheet.floor_name} plan`} loading="lazy" />
         {boxes.map((b) => (
           <button key={b.id} aria-label={`${b.label} ${b.device}`}
-            className={`gc-mark ${pick === b.id ? 'lit' : pick ? 'dim' : ''} ${b.state === 'not_installed' ? 'co-hollow' : ''}`}
+            className={`gc-mark ${pick === b.id ? 'lit' : pick ? 'dim' : ''} ${b.state === 'installed' ? '' : 'co-hollow'}`}
             style={{ left: `${(b.x / sheet.src_w) * 100}%`, top: `${(b.y / sheet.src_h) * 100}%`, background: SYSTEM_COLOR[b.system] ?? '#fff', color: SYSTEM_COLOR[b.system] ?? '#fff' }}
             onClick={() => onPick?.(b.id === pick ? null : b.id)} />
         ))}
@@ -282,7 +282,7 @@ function Legend({ systems }: { systems: string[] }) {
   return (
     <div className="gc-legend">
       {systems.map((s) => <span key={s}><i style={{ background: SYSTEM_COLOR[s] ?? '#fff' }} />{SYSTEM_LABEL[s] ?? s}</span>)}
-      <span><i className="co-hollow-key" />Not installed</span>
+      <span><i className="co-hollow-key" />To be completed</span>
       <span className="gc-legend-hint co-noprint-el">Tap a dot for details</span>
     </div>
   );
@@ -293,11 +293,11 @@ function BoxCard({ box }: { box: Box }) {
     <div className="pp-card co-pad">
       <b>{box.room_name}</b> · {box.device} <span className="gc-mono">{box.label}</span>
       <div className="gc-item-meta">
-        {STATE_TEXT[box.state]}{box.moved ? ' · moved from the design position' : ''}{box.added ? ' · added during pre-wire' : ''}
+        {box.note || STATE_TEXT[box.state]}{box.moved ? ' · moved from the design position' : ''}{box.added ? ' · added during pre-wire' : ''}
       </div>
       <ul className="co-cables">
         {box.cables.map((c) => (
-          <li key={c.label}><span className="gc-mono">{c.label}</span> {c.wire}, {c.color.toLowerCase()} jacket{c.destination ? <> → <b>{c.destination}</b></> : null}{c.pulled ? '' : ' (not installed)'}</li>
+          <li key={c.label}><span className="gc-mono">{c.label}</span> {c.wire}, {c.color.toLowerCase()} jacket{c.destination ? <> → <b>{c.destination}</b></> : null}{c.pulled || box.state === 'partial' ? '' : ' (not installed)'}</li>
         ))}
       </ul>
       <PhotoRow box={box} />
@@ -356,10 +356,10 @@ function Schedule({ data }: { data: Closeout }) {
                 {rooms.map((r) => [
                   <tr key={r.code} className="pp-sub-row"><td colSpan={5}>{r.name}</td></tr>,
                   ...r.boxes.flatMap((b) => b.cables.map((c) => (
-                    <tr key={c.label} className={c.pulled ? '' : 'co-off'}>
+                    <tr key={c.label} className={c.pulled || b.state === 'partial' ? '' : 'co-off'}>
                       <td className="gc-mono co-label">{c.label}</td>
                       <td>{b.device}{b.added ? <span className="pp-tag">Added</span> : null}</td>
-                      <td>{c.wire}<div className="gc-item-meta">{c.color} jacket{c.pulled ? '' : ' · not installed'}</div></td>
+                      <td>{c.wire}<div className="gc-item-meta">{c.color} jacket{c.pulled ? '' : b.state === 'partial' ? ' · partly run' : ' · not installed'}</div></td>
                       <td>{c.destination || '—'}</td>
                       <td className="n">{c.est_ft ?? '—'}</td>
                     </tr>
@@ -453,17 +453,16 @@ function Changes({ data }: { data: Closeout }) {
   const where = (b: { floor_name: string; room_name: string }) => <>{b.floor_name}<br /><span className="pp-room">{b.room_name}</span></>;
   return (
     <>
-      <div className="pp-band">Not installed at pre-wire<span>{data.open.length}</span></div>
-      <p className="pp-note">Locations on the plan whose cable was not pulled, or only partly pulled, during rough-in.</p>
+      <div className="pp-band">To be completed<span>{data.open.length}</span></div>
+      <p className="pp-note">Runs that were started during rough-in and finish later, and any location on the plan that was not installed.</p>
       {data.open.length === 0 ? <div className="pp-card gc-empty">Every location on the plan was installed.</div> : (
         <div className="pp-card pp-tw"><table>
-          <thead><tr><th>Location</th><th>Where</th><th>Status</th><th>Note</th></tr></thead>
+          <thead><tr><th>Location</th><th>Where</th><th>Status</th></tr></thead>
           <tbody>{data.open.map((o) => (
             <tr key={o.label}>
               <td>{o.device}<div className="gc-mono co-label">{o.label}</div></td>
               <td>{where(o)}</td>
-              <td>{STATE_TEXT[o.state] ?? o.state}{o.state === 'partial' && o.missing.length ? <div className="gc-item-meta">Missing: {o.missing.join(', ')}</div> : null}</td>
-              <td>{o.note}</td>
+              <td>{o.note || (STATE_TEXT[o.state] ?? o.state)}{o.state === 'partial' && o.missing.length ? <div className="gc-item-meta">Missing: {o.missing.join(', ')}</div> : null}</td>
             </tr>
           ))}</tbody>
         </table></div>
