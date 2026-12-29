@@ -12,6 +12,7 @@ import {
   allBoxes, fmtDay, headEnds, num, scheduleCsv, SYSTEM_COLOR, SYSTEM_LABEL, titleCase,
   type Box, type Closeout,
 } from './closeout';
+import { BrandFooter, BrandPlate } from '../../brand';
 
 const FN = 'https://fzzpdojbuwgmylmadupm.supabase.co/functions/v1/get-prewire-closeout';
 
@@ -65,9 +66,10 @@ export default function CloseoutPage() {
 
   return (
     <main className="pp co">
-      <header className="pp-head">
-        <div className="pp-brand">SHIELD <em>LOW&nbsp;VOLTAGE</em><span>PRE-WIRE CLOSE-OUT</span></div>
+      <header className="hero pp-hero">
+        <BrandPlate />
         <div className="pp-meta">
+          <span className="pp-kicker">Pre-wire close-out</span>
           {p.address}
           {p.owner_name ? <><br />Owner: <b>{p.owner_name}</b></> : null}
           {gc ? <><br />GC: <b>{gc}</b></> : null}
@@ -134,7 +136,7 @@ export default function CloseoutPage() {
         </table></div>
 
         <div className="co-print co-noprint-el">
-          <button className="gc-btn" onClick={() => window.print()}>Print or save as PDF</button>
+          <button className="btn btn-primary btn-sm" onClick={() => window.print()}>Print or save as PDF</button>
           <label><input type="checkbox" checked={printPhotos} onChange={(e) => setPrintPhotos(e.target.checked)} /> Include all {num(data.stats.photos)} photos (many pages)</label>
         </div>
       </section>
@@ -194,9 +196,7 @@ export default function CloseoutPage() {
         <Changes data={data} />
       </section>
 
-      <footer className="co-foot">
-        Shield Low Voltage · (801) 458-7747 · www.shieldLV.com
-      </footer>
+      <BrandFooter />
     </main>
   );
 }
@@ -340,7 +340,7 @@ function Schedule({ data }: { data: Closeout }) {
     <>
       <div className="gc-plan-bar co-noprint-el">
         <input className="gc-input grow" placeholder="Search a room, device, cable type or port" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search the cable schedule" />
-        <button className="gc-btn ghost" onClick={download}>Download spreadsheet</button>
+        <button className="btn btn-secondary btn-sm" onClick={download}>Download spreadsheet</button>
       </div>
       {data.floors.map((f) => {
         const rooms = f.rooms.map((r) => ({ ...r, boxes: r.boxes.filter(hit) })).filter((r) => r.boxes.length);

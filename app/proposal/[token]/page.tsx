@@ -11,6 +11,7 @@ import { FrontMatter, type FrontMatterData } from './FrontMatter';
 import { sectionLinks, type SectionLink } from './sectionLinks';
 import { InfoSectionView, isCommercialMode, type InfoSection } from './InfoSections';
 import type SignatureCanvasType from 'react-signature-canvas';
+import { BrandPlate, COMPANY, ContactLine } from '../../brand';
 
 const FN = 'https://fzzpdojbuwgmylmadupm.supabase.co/functions/v1/get-design-proposal';
 const FN_APPROVE = 'https://fzzpdojbuwgmylmadupm.supabase.co/functions/v1/submit-proposal-approval';
@@ -430,9 +431,8 @@ export default function ProposalPage() {
 
   return (
     <div className="pp">
-      <header className="pp-head">
-        <div className="pp-brand">SHIELD <em>LOW&nbsp;VOLTAGE</em>
-          <span>SECURITY · AV · AUTOMATION · NETWORKING</span></div>
+      <header className="hero pp-hero">
+        <BrandPlate />
         <div className="pp-meta">Proposal · {snap.meta.rev}
           {snap.meta.preparedFor ? <><br />Prepared for <b>{snap.meta.preparedFor}</b></> : null}
           {address ? <><br />{address}</> : null}</div>
@@ -621,19 +621,21 @@ export default function ProposalPage() {
             <input className="input" placeholder="Type your full name" value={signerName}
               onChange={(e) => setSignerName(e.target.value)} autoComplete="name" />
             {signErr && <div className="pp-sign-err">{signErr}</div>}
-            <button className="pp-approve-btn" disabled={submitting} onClick={() => void approve()}>
-              {submitting ? 'Submitting…' : (phased ? `Approve & Sign — Pre-Wire ${money(prewire)}` : `Approve & Sign — ${money(total)}`)}
-            </button>
+            <div className="glow-wrap">
+              <button className="btn btn-primary" disabled={submitting} onClick={() => void approve()}>
+                {submitting ? 'Submitting…' : (phased ? `Approve & Sign — Pre-Wire ${money(prewire)}` : `Approve & Sign — ${money(total)}`)}
+              </button>
+            </div>
           </>
         )}
       </section>
 
-      <div className="pp-cta-wrap"><a className="pp-cta" href="sms:+19288437767">Questions? Text Kyle — (928) 843-7767</a></div>
+      <a className="btn btn-secondary pp-ask" href={COMPANY.smsHref}>Questions? Text Kyle — {COMPANY.phoneDisplay}</a>
 
       <footer className="pp-foot">
         {snap.meta.terms}
         <div className="pp-chips">{snap.meta.chips.map((c) => <span key={c}>{c}</span>)}</div>
-        Shield Low Voltage · shieldlowvoltage.com · (928) 843-7767
+        <ContactLine />
       </footer>
 
       {lightbox !== null && (

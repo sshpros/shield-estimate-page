@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import type SignatureCanvasType from 'react-signature-canvas';
+import { BrandFooter, BrandPlate } from '../../brand';
 
 type Addition = {
   description: string;
@@ -100,9 +101,6 @@ type ChangeOrderData = {
     balance_due: number;
   };
 };
-
-const LOGO_URL =
-  'https://fzzpdojbuwgmylmadupm.supabase.co/storage/v1/object/public/public-assets/email/receipt-header-v1.png';
 
 const DECLINE_REASONS = [
   'Price too high',
@@ -279,9 +277,7 @@ export default function ChangeOrderPage() {
 
       {/* Same brushed-silver hero card as the estimate page (Kyle 2026-12-12). */}
       <div className="hero">
-      <div className="logo-wrap">
-        <img src={LOGO_URL} alt="Shield Low Voltage" />
-      </div>
+      <BrandPlate />
       <div className="hero-rule-line" aria-hidden="true" />
       <div className="header">
         <h1>Change Order {co.number}</h1>
@@ -670,9 +666,7 @@ export default function ChangeOrderPage() {
         </>
       )}
 
-      <p style={{ textAlign: 'center', color: 'var(--text-dim)', fontSize: 12, marginTop: 24 }}>
-        Questions? Reply to the email this link came from and we&apos;ll get right back to you.
-      </p>
+      <BrandFooter>Questions? Reply to the email this link came from and we&apos;ll get right back to you.</BrandFooter>
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { useParams, useSearchParams } from 'next/navigation';
 import type SignatureCanvasType from 'react-signature-canvas';
 import { LineIcon } from '../lineIcon';
 import { normId, upgradeInfo, type UpgradeInfo } from '../upgrades';
+import { BRAND_PLATE_URL, BrandFooter, BrandPlate } from '../../brand';
 
 // A Multi-Pay plan as get-estimate prices it. Deposit + balance plans
 // (after_deposit) keep the normal deposit due today and split only the
@@ -194,8 +195,7 @@ function ItemImage({ src, alt, onOpen }: { src: string; alt: string; onOpen: () 
   );
 }
 
-const DEFAULT_LOGO_URL =
-  'https://fzzpdojbuwgmylmadupm.supabase.co/storage/v1/object/public/public-assets/email/receipt-header-v1.png';
+const DEFAULT_LOGO_URL = BRAND_PLATE_URL;
 const PAYMENT_PAGE_URL =
   process.env.NEXT_PUBLIC_PAYMENT_PAGE_URL || 'https://shield-payment-page.vercel.app';
 
@@ -258,8 +258,6 @@ export default function EstimatePage() {
   const [declineReason, setDeclineReason] = useState('');
   const [declineNotes, setDeclineNotes] = useState('');
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
-  const [logoSrc, setLogoSrc] = useState<string>(DEFAULT_LOGO_URL);
-  const [logoFailed, setLogoFailed] = useState(false);
   const [selectedTierIndex, setSelectedTierIndex] = useState<number>(0);
   // Optional (reference) sections the customer has added into their total.
   const [addedSections, setAddedSections] = useState<string[]>([]);
@@ -290,9 +288,6 @@ export default function EstimatePage() {
         else if (res.expired || !res.job) setError('This estimate has expired. Please contact us for an updated one.');
         else {
           setData(res);
-          const resolved = resolveLogoUrl(res?.logo_url);
-          setLogoSrc(resolved);
-          setLogoFailed(false);
           // Default to recommended tier, or accepted tier if already accepted
           if (res.is_tiered) {
             const accepted = res.accepted_tier_index ?? -1;
@@ -1023,33 +1018,7 @@ export default function EstimatePage() {
         </div>
       )}
       <div className="hero">
-      <div className="logo-wrap">
-        {!logoFailed ? (
-          <img
-            src={logoSrc}
-            alt="Shield Low Voltage"
-            style={{
-              maxWidth: 220,
-              maxHeight: 120,
-              width: 'auto',
-              height: 'auto',
-              objectFit: 'contain',
-              display: 'block',
-            }}
-            onError={() => {
-              if (logoSrc !== DEFAULT_LOGO_URL) {
-                setLogoSrc(DEFAULT_LOGO_URL);
-              } else {
-                setLogoFailed(true);
-              }
-            }}
-          />
-        ) : (
-          <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: 0.5, color: 'var(--text)' }}>
-            Shield Low Voltage
-          </div>
-        )}
-      </div>
+      <BrandPlate src={resolveLogoUrl(data.logo_url)} />
       <div className="hero-rule-line" aria-hidden="true" />
       <div className="header">
         <h1>Your Estimate</h1>
@@ -1809,9 +1778,7 @@ export default function EstimatePage() {
         </div>
       )}
 
-      <div className="footer-note">
-        Shield Low Voltage · Questions? Reply to this message or call us.
-      </div>
+      <BrandFooter>Questions? Reply to this message or call us.</BrandFooter>
     </div>
   );
 }

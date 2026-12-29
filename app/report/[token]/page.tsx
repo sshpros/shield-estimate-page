@@ -7,9 +7,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
-
-const LOGO_URL =
-  'https://fzzpdojbuwgmylmadupm.supabase.co/storage/v1/object/public/public-assets/email/receipt-header-v1.png';
+import { BrandFooter, BrandPlate, PhoneLink } from '../../brand';
 
 type ReportResponse = {
   report: { title: string; kind: string; summary: string; file_name: string; file_size: number; created_at: string; sent_at: string | null };
@@ -55,10 +53,10 @@ export default function ReportPage() {
   if (error) {
     return (
       <div className="container">
-        <div className="logo-wrap"><img src={LOGO_URL} alt="Shield Low Voltage" /></div>
+        <BrandPlate />
         <div className="card" style={{ textAlign: 'center', padding: 40 }}>
           <div style={{ fontSize: 16, marginBottom: 8 }}>{error}</div>
-          <div style={{ color: 'var(--text-3)', fontSize: 14 }}>Call us at (801) 458-7747 and we&apos;ll send a fresh link.</div>
+          <div style={{ color: 'var(--text-3)', fontSize: 14 }}>Call us at <PhoneLink /> and we&apos;ll send a fresh link.</div>
         </div>
       </div>
     );
@@ -83,7 +81,7 @@ export default function ReportPage() {
 
       {/* Same brushed-silver hero card as the estimate page (Kyle 2026-12-12). */}
       <div className="hero">
-      <div className="logo-wrap"><img src={LOGO_URL} alt="Shield Low Voltage" /></div>
+      <BrandPlate />
       <div className="hero-rule-line" aria-hidden="true" />
       <div className="header">
         <h1>{report.title}</h1>
@@ -127,9 +125,7 @@ export default function ReportPage() {
         </div>
       )}
 
-      <p style={{ textAlign: 'center', color: 'var(--text-3)', fontSize: 13, marginTop: 24 }}>
-        Questions? Call or text (801) 458-7747 · info@sshpros.com · shieldLV.com
-      </p>
+      <BrandFooter>Questions? Call or text us, or email <a href="mailto:info@sshpros.com">info@sshpros.com</a>.</BrandFooter>
     </div>
   );
 }
