@@ -40,14 +40,6 @@ type InvoiceItem = {
   changing?: boolean;
 };
 
-/** "1 × $799.00 · −$212.00 discount" for a new item, when it's discounted. */
-function additionPricing(a: Addition): string | null {
-  const money = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
-  if (!a.discount_amount || a.discount_amount < 0.005) return null;
-  const why = a.discount_reason && a.discount_reason !== 'Discount' ? ` (${a.discount_reason})` : '';
-  return `${a.quantity} × ${money(a.unit_price)} · −${money(a.discount_amount)} discount${why}`;
-}
-
 /** "Qty 4 → 5 (+1)", "$1,200.00 → $1,800.00 each". */
 function changeText(c: Change): string {
   const money = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
@@ -122,6 +114,24 @@ const DECLINE_REASONS = [
 
 const fmt = (n: number) =>
   n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+
+/** A priced-under-retail addition's discount note: full price struck through
+ *  → net, with the saving in green — the estimate-page/email style (Kyle
+ *  2026-12-29), not a bare "− $X discount". Null when the line isn't discounted. */
+function AdditionDiscount({ a }: { a: Addition }) {
+  const gross = (a.quantity ?? 0) * (a.unit_price ?? 0);
+  const disc = Math.max(0, Math.min(Number(a.discount_amount ?? 0), gross));
+  if (!(disc > 0.005 && gross > a.total + 0.005)) return null;
+  const why = a.discount_reason && a.discount_reason !== 'Discount' ? ` ${a.discount_reason}` : '';
+  return (
+    <span style={{ display: 'block', fontSize: 12, color: 'var(--text-3)' }}>
+      <span style={{ textDecoration: 'line-through' }}>{fmt(gross)}</span>
+      {' → '}
+      {fmt(a.total)}
+      <span style={{ color: 'var(--green)', fontWeight: 700 }}>{' · save '}{fmt(disc)}{why}</span>
+    </span>
+  );
+}
 
 export default function ChangeOrderPage() {
   const params = useParams<{ token: string }>();
@@ -309,15 +319,27 @@ export default function ChangeOrderPage() {
             <span style={{ color: 'var(--green)', fontWeight: 600 }}>+{fmt(Math.abs(dc.delta))}</span>
           </div>
         )}
-        {co.additions.map((a, i) => (
-          <div className="info-row" key={`add-${i}`}>
-            <span style={{ color: 'var(--green)' }}>
-              + {a.quantity} × {a.description}
-              {additionPricing(a) && <span style={{ display: 'block', fontSize: 12, color: 'var(--text-3)' }}>{additionPricing(a)}</span>}
-            </span>
-            <span style={{ color: 'var(--green)', fontWeight: 600 }}>{fmt(a.total)}</span>
-          </div>
-        ))}
+        {co.additions.map((a, i) => {
+          // Priced under retail: show the full price struck through with the
+          // net beneath and the saving in green — the same style as the
+          // estimate page / email (Kyle 2026-12-29), not a bare "− $X discount".
+          const gross = (a.quantity ?? 0) * (a.unit_price ?? 0);
+          const disc = Math.max(0, Math.min(Number(a.discount_amount ?? 0), gross));
+          const discounted = disc > 0.005 && gross > a.total + 0.005;
+          const why = a.discount_reason && a.discount_reason !== 'Discount' ? ` ${a.discount_reason}` : '';
+          return (
+            <div className="info-row" key={`add-${i}`}>
+              <span style={{ color: 'var(--green)' }}>+ {a.quantity} × {a.description}</span>
+              <span className="equipment-price" style={{ color: 'var(--green)' }}>
+                {discounted && (
+                  <div style={{ fontSize: 12, fontWeight: 400, color: 'var(--text-3)', textDecoration: 'line-through' }}>{fmt(gross)}</div>
+                )}
+                <div style={{ fontWeight: 600 }}>{fmt(a.total)}</div>
+                {discounted && <div className="equipment-discount">−{fmt(disc)}{why}</div>}
+              </span>
+            </div>
+          );
+        })}
         {/* A change that lowers the price (6 → 5) reads as a removal (Kyle 2026-11-13). */}
         {changes.filter((c) => c.delta < -0.004).map((c, i) => (
           <div className="info-row" key={`red-${i}`}>
@@ -400,7 +422,7 @@ export default function ChangeOrderPage() {
           <div className="info-row" key={`new-${i}`}>
             <span style={{ color: 'var(--green)' }}>
               {a.quantity} × {a.description} <span style={{ fontSize: 11 }}>(new)</span>
-              {additionPricing(a) && <span style={{ display: 'block', fontSize: 12, color: 'var(--text-3)' }}>{additionPricing(a)}</span>}
+              <AdditionDiscount a={a} />
             </span>
             <span className="info-value" style={{ color: 'var(--green)' }}>
               {fmt(a.total)}
