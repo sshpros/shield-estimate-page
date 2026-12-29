@@ -122,13 +122,17 @@ function AdditionDiscount({ a }: { a: Addition }) {
   const gross = (a.quantity ?? 0) * (a.unit_price ?? 0);
   const disc = Math.max(0, Math.min(Number(a.discount_amount ?? 0), gross));
   if (!(disc > 0.005 && gross > a.total + 0.005)) return null;
-  const why = a.discount_reason && a.discount_reason !== 'Discount' ? ` ${a.discount_reason}` : '';
+  const nowUnit = a.total / Math.max(1, a.quantity ?? 1);
+  const why = a.discount_reason && a.discount_reason !== 'Discount' ? ` — ${a.discount_reason}` : '';
   return (
     <span style={{ display: 'block', fontSize: 12, color: 'var(--text-3)' }}>
-      <span style={{ textDecoration: 'line-through' }}>{fmt(gross)}</span>
-      {' → '}
-      {fmt(a.total)}
-      <span style={{ color: 'var(--green)', fontWeight: 700 }}>{' · save '}{fmt(disc)}{why}</span>
+      {(a.quantity ?? 1) > 1 && (
+        <>
+          {a.quantity} × <span style={{ textDecoration: 'line-through' }}>{fmt(a.unit_price)}</span>{' '}
+          <b style={{ color: 'var(--text)' }}>{fmt(nowUnit)}</b> each
+        </>
+      )}
+      <span style={{ color: 'var(--green)', fontWeight: 700 }}>{(a.quantity ?? 1) > 1 ? ' · ' : ''}save {fmt(disc)}{why}</span>
     </span>
   );
 }
@@ -326,16 +330,25 @@ export default function ChangeOrderPage() {
           const gross = (a.quantity ?? 0) * (a.unit_price ?? 0);
           const disc = Math.max(0, Math.min(Number(a.discount_amount ?? 0), gross));
           const discounted = disc > 0.005 && gross > a.total + 0.005;
-          const why = a.discount_reason && a.discount_reason !== 'Discount' ? ` ${a.discount_reason}` : '';
+          const nowUnit = a.total / Math.max(1, a.quantity);
+          const why = a.discount_reason && a.discount_reason !== 'Discount' ? ` — ${a.discount_reason}` : '';
           return (
             <div className="info-row" key={`add-${i}`}>
-              <span style={{ color: 'var(--green)' }}>+ {a.quantity} × {a.description}</span>
+              <span style={{ color: 'var(--green)' }}>
+                + {a.quantity} × {a.description}
+                {discounted && a.quantity > 1 && (
+                  <span style={{ display: 'block', fontSize: 12, color: 'var(--text-3)', marginTop: 2 }}>
+                    {a.quantity} × <span style={{ textDecoration: 'line-through' }}>{fmt(a.unit_price)}</span>{' '}
+                    <b style={{ color: 'var(--text)' }}>{fmt(nowUnit)}</b> each
+                  </span>
+                )}
+                {discounted && <span className="equipment-discount" style={{ display: 'block' }}>Save {fmt(disc)}{why}</span>}
+              </span>
               <span className="equipment-price" style={{ color: 'var(--green)' }}>
                 {discounted && (
                   <div style={{ fontSize: 12, fontWeight: 400, color: 'var(--text-3)', textDecoration: 'line-through' }}>{fmt(gross)}</div>
                 )}
                 <div style={{ fontWeight: 600 }}>{fmt(a.total)}</div>
-                {discounted && <div className="equipment-discount">−{fmt(disc)}{why}</div>}
               </span>
             </div>
           );
