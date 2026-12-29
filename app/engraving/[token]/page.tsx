@@ -9,12 +9,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
+import { BrandFooter, BrandPlate, PhoneLink } from '../../brand';
 
 const FN = 'https://fzzpdojbuwgmylmadupm.supabase.co/functions/v1/get-engraving';
 const FN_SAVE = 'https://fzzpdojbuwgmylmadupm.supabase.co/functions/v1/submit-engraving';
 /** Lutron engraving-report PDF — marked DRAFT until the request is submitted. */
 const FN_PDF = 'https://fzzpdojbuwgmylmadupm.supabase.co/functions/v1/engraving-pdf';
-const PHONE = '(928) 843-7767';
 
 type TextCase = 'title' | 'caps' | 'lower' | 'free';
 type Keypad = {
@@ -176,25 +176,27 @@ export default function EngravingPage() {
 
   useEffect(() => { if (!notice) return; const t = setTimeout(() => setNotice(null), 5000); return () => clearTimeout(t); }, [notice]);
 
-  if (error) return <main className="en"><p className="en-msg">{error}</p></main>;
-  if (!data) return <main className="en"><p className="en-msg">Loading your keypads…</p></main>;
+  if (error) return <main className="container en"><p className="en-msg">{error}</p></main>;
+  if (!data) return <main className="container en"><p className="en-msg">Loading your keypads…</p></main>;
   const r = data.request;
 
   return (
-    <main className="en">
-      <header className="en-head">
-        <div className="en-brand">SHIELD <em>LOW&nbsp;VOLTAGE</em></div>
-        <div className="en-kicker">Lutron Palladiom · Keypad engravings</div>
+    <main className="container en">
+      <header className="hero">
+        <BrandPlate />
+        <div className="header">
+          <h1>{r.title || 'Your keypads'}</h1>
+          <p>Lutron Palladiom · Keypad engravings</p>
+        </div>
       </header>
 
-      <h1 className="en-title">{r.title || 'Your keypads'}</h1>
       {r.intro ? <p className="en-intro">{r.intro}</p> : null}
 
       {locked ? (
-        <section className="en-banner done">
+        <section className="card en-banner done">
           <b>Submitted{r.submitted_by ? ` by ${r.submitted_by}` : ''}{r.submitted_at ? ` on ${new Date(r.submitted_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}` : ''}.</b>
-          <span> We&rsquo;re ordering your engraved buttons from Lutron. To change anything, call or text Shield at <span className="en-sel">{PHONE}</span>.</span>
-          <a className="en-btn en-pdf" href={`${FN_PDF}?token=${token}`} target="_blank" rel="noopener">Download PDF</a>
+          <span> We&rsquo;re ordering your engraved buttons from Lutron. To change anything, call or text Shield at <PhoneLink />.</span>
+          <a className="btn btn-secondary btn-sm en-pdf" href={`${FN_PDF}?token=${token}`} target="_blank" rel="noopener">Download PDF</a>
         </section>
       ) : data.keypads.length > 0 ? (
         <p className="en-lede">
@@ -204,13 +206,13 @@ export default function EngravingPage() {
       ) : null}
 
       {data.keypads.length === 0 ? (
-        <section className="en-empty">
+        <section className="card en-empty">
           <h2>Your keypad list is on its way</h2>
           <p>Shield is adding your keypads to this page. Once they&rsquo;re here, you&rsquo;ll see each one by room with a box for every button.</p>
         </section>
       ) : (
         <>
-          <section className="en-style" aria-label="Engraving style">
+          <section className="card en-style" aria-label="Engraving style">
             <div className="en-style-row">
               <span className="en-label">Text style</span>
               <div className="en-seg" role="radiogroup" aria-label="Text style">
@@ -245,7 +247,7 @@ export default function EngravingPage() {
               const f = finishOf(k.finish);
               const st = saving[k.id];
               return (
-                <article key={k.id} className="en-kp">
+                <article key={k.id} className="card en-kp">
                   <header className="en-kp-head">
                     <div>
                       <h2>{k.room || 'Keypad'}</h2>
@@ -290,7 +292,7 @@ export default function EngravingPage() {
           </div>
 
           {stickered.length > 0 ? (
-            <section className="en-stickers">
+            <section className="card en-stickers">
               <h2>Already labeled</h2>
               <p>These keypads have labels already, so there&rsquo;s nothing to engrave.</p>
               <ul>{stickered.map((k) => <li key={k.id}><b>{k.room}</b>{k.location ? ` · ${k.location}` : ''} · {LAYOUT_NAME[k.layout]}</li>)}</ul>
@@ -298,7 +300,7 @@ export default function EngravingPage() {
           ) : null}
 
           {!locked && toEngrave.length > 0 ? (
-            <section className="en-submit">
+            <section className="card en-submit">
               <h2>Ready to order?</h2>
               <p>
                 {totals.filled < totals.total
@@ -313,12 +315,12 @@ export default function EngravingPage() {
                 <div className="en-confirm">
                   <span>Submit the engravings for {toEngrave.length} keypad{toEngrave.length === 1 ? '' : 's'}?</span>
                   <div className="en-actions">
-                    <button className="en-btn" onClick={() => setConfirming(false)} disabled={submitting}>Keep editing</button>
-                    <button className="en-btn primary" onClick={submit} disabled={submitting}>{submitting ? 'Submitting…' : 'Yes, submit'}</button>
+                    <button className="btn btn-secondary" onClick={() => setConfirming(false)} disabled={submitting}>Keep editing</button>
+                    <button className="btn btn-primary" onClick={submit} disabled={submitting}>{submitting ? 'Submitting…' : 'Yes, submit'}</button>
                   </div>
                 </div>
               ) : (
-                <button className="en-btn primary wide" onClick={() => (name.trim() ? setConfirming(true) : setNotice('Add your name so we know who approved the engravings.'))}>
+                <button className="btn btn-primary" onClick={() => (name.trim() ? setConfirming(true) : setNotice('Add your name so we know who approved the engravings.'))}>
                   Submit engravings
                 </button>
               )}
@@ -327,7 +329,7 @@ export default function EngravingPage() {
         </>
       )}
 
-      <footer className="en-foot">Questions? Call or text Shield Low Voltage at <span className="en-sel">{PHONE}</span>.</footer>
+      <BrandFooter>Questions? Call or text us.</BrandFooter>
       {notice ? <div className="en-toast" role="status">{notice}</div> : null}
     </main>
   );

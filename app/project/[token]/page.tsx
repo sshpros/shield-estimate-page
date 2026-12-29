@@ -14,6 +14,7 @@ import {
   estimates, fmtDate, fmtWhen, localDay, OWNERS, requirementOf, ruleDrops, shrinkPhoto, STATUS_COLOR, TRADE_COLOR,
   type Dates, type Estimate, type Item, type Milestone, type Project,
 } from './gc';
+import { BrandPlate, ContactLine } from '../../brand';
 
 const FN = 'https://fzzpdojbuwgmylmadupm.supabase.co/functions/v1/get-gc-project';
 const FN_UPDATE = 'https://fzzpdojbuwgmylmadupm.supabase.co/functions/v1/submit-gc-update';
@@ -142,9 +143,9 @@ export default function GcProjectPage() {
 
   return (
     <main className="pp gc">
-      <header className="pp-head">
-        <div className="pp-brand">SHIELD <em>LOW&nbsp;VOLTAGE</em><span>PROJECT PORTAL</span></div>
-        <div className="pp-meta">Low-voltage rough-in{p.address ? <><br />{p.address}</> : null}
+      <header className="hero pp-hero">
+        <BrandPlate />
+        <div className="pp-meta"><span className="pp-kicker">Project portal</span>Low-voltage rough-in{p.address ? <><br />{p.address}</> : null}
           {p.gc_contact.name || p.gc_contact.company ? <><br />GC: <b>{[p.gc_contact.name, p.gc_contact.company].filter(Boolean).join(' · ')}</b></> : null}</div>
       </header>
 
@@ -251,7 +252,7 @@ export default function GcProjectPage() {
                 <b>{f.name} — released {fmtDate(f.released_at, true)}</b>
                 {ack
                   ? <span className="gc-pill ok">Acknowledged by {ack.name} · {fmtDate(ack.at)}</span>
-                  : <button className="gc-btn" disabled={busy} onClick={() => void send('ack_release', { floor_code: f.code }, `${f.name} release acknowledged`).catch(() => {})}>Acknowledge release</button>}
+                  : <button className="btn btn-primary btn-sm" disabled={busy} onClick={() => void send('ack_release', { floor_code: f.code }, `${f.name} release acknowledged`).catch(() => {})}>Acknowledge release</button>}
               </div>
               <details>
                 <summary>Wall photos ({f.walls.length})</summary>
@@ -290,8 +291,9 @@ export default function GcProjectPage() {
       </section>}
 
       <footer className="pp-foot">
-        Shield Low Voltage · {name ? <>You&apos;re updating as <b>{name}</b> · <button className="pp-link" onClick={() => { setNameDraft(name); pendingRun.current = null; setAskName(true); }}>change</button> · </> : null}
+        {name ? <>You&apos;re updating as <b>{name}</b> · <button className="pp-link" onClick={() => { setNameDraft(name); pendingRun.current = null; setAskName(true); }}>change</button> · </> : null}
         Questions? Call or text your Shield project manager. This page is private to your project — please don&apos;t share the link.
+        <div className="pp-contact"><ContactLine /></div>
       </footer>
 
       {askName && (
@@ -308,8 +310,8 @@ export default function GcProjectPage() {
             <p>Your name goes on every change so Shield knows who to follow up with. We&apos;ll remember it on this device.</p>
             <input autoFocus placeholder="Your name" value={nameDraft} onChange={(e) => setNameDraft(e.target.value)} />
             <div className="gc-row-end">
-              <button type="button" className="gc-btn ghost" onClick={() => { pendingRun.current = null; setAskName(false); }}>Cancel</button>
-              <button type="submit" className="gc-btn" disabled={!nameDraft.trim()}>Continue</button>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => { pendingRun.current = null; setAskName(false); }}>Cancel</button>
+              <button type="submit" className="btn btn-primary btn-sm" disabled={!nameDraft.trim()}>Continue</button>
             </div>
           </form>
         </div>
@@ -428,7 +430,7 @@ function DateRow({ floor, dates, est, busy, onSave }: {
         <td key={k}><input type="date" className="gc-input" value={d[k] ?? ''} onChange={(e) => set(k, e.target.value)} aria-label={`${floor.name} ${k}`} /></td>
       ))}
       <td className={`n ${est.late ? 'gc-late' : ''}`}>{floor.released_at ? 'Released' : est.finish ? `${fmtDate(est.finish)}${est.late ? ' · late' : ''}` : floor.actual?.roughed_in ? `Done ${fmtDate(floor.actual.roughed_in)}` : 'Done'}</td>
-      <td>{dirty && <button className="gc-btn sm" disabled={busy} onClick={() => void onSave({ start: d.start ?? '', inspection: d.inspection ?? '', drywall: d.drywall ?? '' }).then(() => setDirty(false), () => {})}>Save</button>}</td>
+      <td>{dirty && <button className="btn btn-primary btn-xs" disabled={busy} onClick={() => void onSave({ start: d.start ?? '', inspection: d.inspection ?? '', drywall: d.drywall ?? '' }).then(() => setDirty(false), () => {})}>Save</button>}</td>
     </tr>
   );
 }
@@ -459,7 +461,7 @@ function Milestones({ list, busy, onSave, onDelete }: { list: Milestone[]; busy:
         <select className="gc-input" value={draft.owner} onChange={(e) => setDraft({ ...draft, owner: e.target.value })} aria-label="Milestone owner">
           {OWNERS.map((o) => <option key={o}>{o}</option>)}
         </select>
-        <button className="gc-btn" disabled={busy || !draft.title.trim()}>Add</button>
+        <button className="btn btn-primary btn-sm" disabled={busy || !draft.title.trim()}>Add</button>
       </form>
     </div>
   );
@@ -510,7 +512,7 @@ function Needs({ items, floors, busy, send, showOnPlan }: {
         </div>
         <input className="gc-input" placeholder="What's needed (e.g. Cabinet layout changed in the kitchen)" value={add.title} onChange={(e) => setAdd({ ...add, title: e.target.value })} />
         <textarea className="gc-input" rows={2} placeholder="Details (optional)" value={add.detail} onChange={(e) => setAdd({ ...add, detail: e.target.value })} />
-        <div className="gc-row-end"><button className="gc-btn" disabled={busy || !add.title.trim()}>Add item</button></div>
+        <div className="gc-row-end"><button className="btn btn-primary btn-sm" disabled={busy || !add.title.trim()}>Add item</button></div>
       </form>
     </>
   );
@@ -555,7 +557,7 @@ function NeedRow({ item: i, floorName, busy, send, keep, showOnPlan }: {
         {open && (
           <div className="gc-note-edit">
             <textarea className="gc-input" rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Outlet is in — 48 in. AFF, centered" />
-            <button className="gc-btn sm" disabled={busy} onClick={() => void send('set_item_note', { id: i.id, note }, 'Note saved').then(() => setOpen(false), () => {})}>Save note</button>
+            <button className="btn btn-primary btn-xs" disabled={busy} onClick={() => void send('set_item_note', { id: i.id, note }, 'Note saved').then(() => setOpen(false), () => {})}>Save note</button>
           </div>
         )}
       </div>
