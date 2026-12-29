@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 
 const LOGO_URL =
-  'https://fzzpdojbuwgmylmadupm.supabase.co/storage/v1/object/public/public-assets/brand/shield-lockup-v2.png';
+  'https://fzzpdojbuwgmylmadupm.supabase.co/storage/v1/object/public/public-assets/email/receipt-header-v1.png';
 
 type ReportResponse = {
   report: { title: string; kind: string; summary: string; file_name: string; file_size: number; created_at: string; sent_at: string | null };

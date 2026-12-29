@@ -195,7 +195,7 @@ function ItemImage({ src, alt, onOpen }: { src: string; alt: string; onOpen: () 
 }
 
 const DEFAULT_LOGO_URL =
-  'https://fzzpdojbuwgmylmadupm.supabase.co/storage/v1/object/public/public-assets/brand/shield-lockup-v2.png';
+  'https://fzzpdojbuwgmylmadupm.supabase.co/storage/v1/object/public/public-assets/email/receipt-header-v1.png';
 const PAYMENT_PAGE_URL =
   process.env.NEXT_PUBLIC_PAYMENT_PAGE_URL || 'https://shield-payment-page.vercel.app';
 
