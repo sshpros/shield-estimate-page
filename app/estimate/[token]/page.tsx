@@ -1277,7 +1277,7 @@ export default function EstimatePage() {
         <div className="notes-text">
           Labor hours, cable and other time-and-materials (T&amp;M) items are estimates. They are billed for the
           actual time and materials used, so T&amp;M charges are subject to change. Labor is billed at our
-          standard hourly rate for the actual time on site.
+          standard hourly rate for the actual time on site, unless a different rate has been agreed upon.
         </div>
       </div>
 
