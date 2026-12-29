@@ -126,9 +126,13 @@ function AdditionDiscount({ a }: { a: Addition }) {
   const why = a.discount_reason && a.discount_reason !== 'Discount' ? ` — ${a.discount_reason}` : '';
   return (
     <span style={{ display: 'block', fontSize: 12, color: 'var(--text-3)' }}>
-      {a.quantity} × <span style={{ textDecoration: 'line-through' }}>{fmt(a.unit_price)}</span>{' '}
-      <b style={{ color: 'var(--text)' }}>{fmt(nowUnit)}</b> each
-      <span style={{ color: 'var(--green)', fontWeight: 700 }}>{' · save '}{fmt(disc)}{why}</span>
+      {(a.quantity ?? 1) > 1 && (
+        <>
+          {a.quantity} × <span style={{ textDecoration: 'line-through' }}>{fmt(a.unit_price)}</span>{' '}
+          <b style={{ color: 'var(--text)' }}>{fmt(nowUnit)}</b> each
+        </>
+      )}
+      <span style={{ color: 'var(--green)', fontWeight: 700 }}>{(a.quantity ?? 1) > 1 ? ' · ' : ''}save {fmt(disc)}{why}</span>
     </span>
   );
 }
@@ -332,7 +336,7 @@ export default function ChangeOrderPage() {
             <div className="info-row" key={`add-${i}`}>
               <span style={{ color: 'var(--green)' }}>
                 + {a.quantity} × {a.description}
-                {discounted && (
+                {discounted && a.quantity > 1 && (
                   <span style={{ display: 'block', fontSize: 12, color: 'var(--text-3)', marginTop: 2 }}>
                     {a.quantity} × <span style={{ textDecoration: 'line-through' }}>{fmt(a.unit_price)}</span>{' '}
                     <b style={{ color: 'var(--text)' }}>{fmt(nowUnit)}</b> each
