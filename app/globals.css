@@ -102,7 +102,7 @@ input, textarea { font-family: inherit; }
 
 .container { max-width: 760px; margin: 0 auto; padding: 24px 16px 80px; }
 .logo-wrap { display: flex; justify-content: center; padding: 32px 0 16px; }
-.logo-wrap img { max-width: 180px; height: auto; }
+.logo-wrap img { max-width: 360px; width: 100%; height: auto; border-radius: 10px; }
 
 .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
 .card-title { font-size: 13px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
@@ -485,29 +485,21 @@ input.gc-late{border-color:var(--amber);}
 .gc-g-legend .gc-g-dry,.gc-g-legend .gc-g-today{width:3px;height:12px!important;}
 
 /* ---- Email-matched look (Kyle 2026-11-19: page and email should feel like one product) */
-/* One continuous brushed-metal plate for logo + title (Kyle 2026-11-20: was two
-   flat gradients with a seam under the logo, title jammed against it). */
+/* Header = the shared brushed-metal lockup plate used by the email and the
+   PDFs (receipt-header-v1.png), with the page title below it, so all three
+   surfaces match (Kyle 2026-12-29). The plate lives in the image now, not CSS. */
 .hero {
-  position: relative; overflow: hidden; isolation: isolate;
-  margin: 8px 0 20px; padding: 26px 16px 22px; text-align: center;
-  border-radius: 16px; border-bottom: 3px solid var(--hero-rule);
-  background:
-    linear-gradient(105deg, transparent 18%, var(--metal-sheen) 42%, transparent 66%),
-    repeating-linear-gradient(180deg, var(--metal-streak) 0 1px, transparent 1px 3px),
-    var(--metal-base);
-  box-shadow: inset 0 1px 0 var(--metal-edge), 0 1px 3px rgba(16,24,40,.10);
+  position: relative; margin: 8px 0 20px; padding: 0; text-align: center;
+  background: none; border: 0; box-shadow: none;
 }
-/* Grain stretched sideways = brushing marks. */
-.hero::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  opacity: var(--metal-grain-opacity); mix-blend-mode: soft-light;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.85' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1.4 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E");
-  background-size: 400px 200px;
+.hero::before { display: none; }
+.hero .logo-wrap { background: none; padding: 0; margin: 0; display: block; }
+.hero .logo-wrap img {
+  width: 100%; max-width: 100%; max-height: none; height: auto; display: block;
+  border-radius: 12px 12px 0 0; border-bottom: 3px solid var(--hero-rule); filter: none;
 }
-.hero .logo-wrap { background: none; padding: 0; margin: 0; }
-.hero .logo-wrap img { max-width: 150px; max-height: 110px; filter: drop-shadow(0 2px 3px rgba(16,36,90,.18)); }
-.hero-rule-line { width: 140px; height: 1px; margin: 18px auto 16px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--hero-rule) 55%, transparent), transparent); }
-.hero .header { background: none; border: 0; padding: 0; margin: 0; }
+.hero-rule-line { display: none; }
+.hero .header { background: none; border: 0; padding: 0; margin: 14px 0 0; }
 .hero .header h1 { margin-bottom: 6px; }
 
 /* Respond near the top (Kyle 2026-11-20): for customers who already read the

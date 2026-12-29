@@ -102,7 +102,7 @@ type ChangeOrderData = {
 };
 
 const LOGO_URL =
-  'https://fzzpdojbuwgmylmadupm.supabase.co/storage/v1/object/public/public-assets/brand/shield-lockup-v2.png';
+  'https://fzzpdojbuwgmylmadupm.supabase.co/storage/v1/object/public/public-assets/email/receipt-header-v1.png';
 
 const DECLINE_REASONS = [
   'Price too high',
