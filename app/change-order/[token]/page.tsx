@@ -336,10 +336,17 @@ export default function ChangeOrderPage() {
             <div className="info-row" key={`add-${i}`}>
               <span style={{ color: 'var(--green)' }}>
                 + {a.quantity} × {a.description}
-                {discounted && a.quantity > 1 && (
+                {(a.quantity ?? 1) > 1 && (
                   <span style={{ display: 'block', fontSize: 12, color: 'var(--text-3)', marginTop: 2 }}>
-                    {a.quantity} × <span style={{ textDecoration: 'line-through' }}>{fmt(a.unit_price)}</span>{' '}
-                    <b style={{ color: 'var(--text)' }}>{fmt(nowUnit)}</b> each
+                    {a.quantity} ×{' '}
+                    {discounted ? (
+                      <>
+                        <span style={{ textDecoration: 'line-through' }}>{fmt(a.unit_price)}</span>{' '}
+                        <b style={{ color: 'var(--text)' }}>{fmt(nowUnit)}</b>
+                      </>
+                    ) : (
+                      fmt(a.unit_price)
+                    )}{' '}each
                   </span>
                 )}
                 {discounted && <span className="equipment-discount" style={{ display: 'block' }}>Save {fmt(disc)}{why}</span>}
