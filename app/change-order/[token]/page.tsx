@@ -332,11 +332,15 @@ export default function ChangeOrderPage() {
           const discounted = disc > 0.005 && gross > a.total + 0.005;
           const nowUnit = a.total / Math.max(1, a.quantity);
           const why = a.discount_reason && a.discount_reason !== 'Discount' ? ` — ${a.discount_reason}` : '';
+          // A credit (removing an existing line) reads as a removal: orange,
+          // with a "−", like the email (Kyle 2026-12-29).
+          const credit = (a.total ?? 0) < 0;
+          const lineColor = credit ? 'var(--orange)' : 'var(--green)';
           return (
             <div className="info-row" key={`add-${i}`}>
-              <span style={{ color: 'var(--green)' }}>
-                + {a.quantity} × {a.description}
-                {(a.quantity ?? 1) > 1 && (
+              <span style={{ color: lineColor }}>
+                {credit ? '−' : '+'} {a.quantity} × {a.description}
+                {!credit && (a.quantity ?? 1) > 1 && (
                   <span style={{ display: 'block', fontSize: 12, color: 'var(--text-3)', marginTop: 2 }}>
                     {a.quantity} ×{' '}
                     {discounted ? (
@@ -351,7 +355,7 @@ export default function ChangeOrderPage() {
                 )}
                 {discounted && <span className="equipment-discount" style={{ display: 'block' }}>Save {fmt(disc)}{why}</span>}
               </span>
-              <span className="equipment-price" style={{ color: 'var(--green)' }}>
+              <span className="equipment-price" style={{ color: lineColor }}>
                 {discounted && (
                   <div style={{ fontSize: 12, fontWeight: 400, color: 'var(--text-3)', textDecoration: 'line-through' }}>{fmt(gross)}</div>
                 )}
